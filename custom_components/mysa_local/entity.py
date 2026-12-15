@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Callable, Iterable
 from contextlib import asynccontextmanager
+from typing import TypedDict
 
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
@@ -15,6 +16,18 @@ from .const import DOMAIN, MANUFACTURER
 from .data import MysaConfigEntry
 from .temperature import Unit, user_unit
 from .thermostat import Thermostat
+
+
+class _KnownDeviceInfo(TypedDict, total=False):
+    """Device details passed to DeviceInfo only once they are known.
+
+    They go to the constructor: since Home Assistant 2026.12, DeviceInfo is a
+    dataclass and each item assignment is reported, which walks the stack.
+    """
+
+    model_id: str
+    serial_number: str
+    sw_version: str
 
 
 class MysaEntity(Entity):
@@ -34,22 +47,24 @@ class MysaEntity(Entity):
         if description is not None:
             self.entity_description = description
         self._attr_unique_id = f"{thermostat.device_id}_{key}"
-        device_info = DeviceInfo(
+        # Leave out what isn't known yet (no LAN connection or cloud at
+        # startup): an explicit None would clear the stored value.
+        known: _KnownDeviceInfo = {}
+        if model_id := thermostat.model:
+            known["model_id"] = model_id
+        if serial := thermostat.serial:
+            known["serial_number"] = serial
+        if firmware := thermostat.firmware:
+            known["sw_version"] = firmware
+        self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, thermostat.device_id)},
             connections={(CONNECTION_NETWORK_MAC, thermostat.mac)},
             manufacturer=MANUFACTURER,
             model=thermostat.device_model,
             name=thermostat.name,
+            # mypy wants every optional DeviceInfo key in a ** item.
+            **known,  # type: ignore[typeddict-item]
         )
-        # Leave out what isn't known yet (no LAN connection or cloud at
-        # startup): an explicit None would clear the stored value.
-        if model_id := thermostat.model:
-            device_info["model_id"] = model_id
-        if serial := thermostat.serial:
-            device_info["serial_number"] = serial
-        if firmware := thermostat.firmware:
-            device_info["sw_version"] = firmware
-        self._attr_device_info = device_info
         self._service_calls = 0
         self._removed = False
 
