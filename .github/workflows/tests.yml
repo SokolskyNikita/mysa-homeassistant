@@ -20,7 +20,7 @@ jobs:
           # the pins in pyproject.toml's test-min and test groups.
           - ha: "2026.9.4"
             group: test-min
-          - ha: "2026.11.1"
+          - ha: "2026.12.2"
             group: test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

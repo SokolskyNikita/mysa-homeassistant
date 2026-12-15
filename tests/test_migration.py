@@ -3,7 +3,12 @@
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    label_registry as lr,
+)
 import pytest
 
 from custom_components.mysa_local.const import CONF_MIGRATE_FROM, DOMAIN
@@ -11,6 +16,11 @@ from custom_components.mysa_local.migration import async_migrate_homekit_control
 
 from .common import DEVICE_ID, hub_entry, thermostat_subentry
 from .harness import MockConfigEntry
+
+
+def label(hass: HomeAssistant, name: str) -> str:
+    """Create a label; Home Assistant 2026.12 refuses one that doesn't exist."""
+    return lr.async_get(hass).async_create(name).label_id
 
 
 @pytest.fixture(autouse=True)
@@ -51,7 +61,7 @@ async def test_failed_unload_retains_marker_then_retry_moves_entities(hass):
         identifiers={("homekit_controller", "old-device")},
     )
     devices.async_update_device(
-        old_device.id, name_by_user="Custom room", labels={"old-label"}
+        old_device.id, name_by_user="Custom room", labels={label(hass, "old-label")}
     )
 
     with patch.object(
@@ -83,7 +93,7 @@ async def test_failed_unload_retains_marker_then_retry_moves_entities(hass):
     assert moved.icon == "mdi:fire"
     device = devices.async_get(moved.device_id)
     assert device.name_by_user == "Custom room"
-    assert device.labels == {"old-label"}
+    assert device.labels == {"old_label"}
 
 
 async def test_partial_takeover_retry_preserves_existing_destination(hass):
@@ -108,7 +118,7 @@ async def test_partial_takeover_retry_preserves_existing_destination(hass):
         identifiers={("homekit_controller", "old-device")},
     )
     devices.async_update_device(
-        old_device.id, name_by_user="Old name", labels={"old-label"}
+        old_device.id, name_by_user="Old name", labels={label(hass, "old-label")}
     )
     current = devices.async_get_or_create(
         config_entry_id=destination.entry_id,
@@ -116,7 +126,7 @@ async def test_partial_takeover_retry_preserves_existing_destination(hass):
         identifiers={(DOMAIN, DEVICE_ID)},
     )
     devices.async_update_device(
-        current.id, name_by_user="Keep this", labels={"new-label"}
+        current.id, name_by_user="Keep this", labels={label(hass, "new-label")}
     )
     with (
         patch.object(
@@ -136,7 +146,7 @@ async def test_partial_takeover_retry_preserves_existing_destination(hass):
     assert registry.async_get(select.entity_id).unique_id == f"{DEVICE_ID}_display_unit"
     current = devices.async_get(current.id)
     assert current.name_by_user == "Keep this"
-    assert current.labels == {"old-label", "new-label"}
+    assert current.labels == {"old_label", "new_label"}
 
 
 async def test_already_absent_source_clears_marker(hass):

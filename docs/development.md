@@ -19,7 +19,7 @@ The tests run against the oldest and the newest Home Assistant this integration 
 
 | Group | Home Assistant | Harness | Used by |
 | --- | --- | --- | --- |
-| `test` (and `dev`) | 2026.11.1 | `pytest-homeassistant` | `.venv`: `scripts/test`, `scripts/develop` |
+| `test` (and `dev`) | 2026.12.2 | `pytest-homeassistant` | `.venv`: `scripts/test`, `scripts/develop` |
 | `test-min` (and `lint`) | 2026.9.4 | `pytest-homeassistant-custom-component` | `.venv-min`: `MYSA_TEST_HA=min scripts/test`, `scripts/lint` |
 
 `scripts/setup` fills both environments. The two harnesses can't share one: the old one stops at 2026.10 and fails to import 2026.11 with `httpx was already imported`. Tests import the harness helpers from `tests/harness.py`, which picks whichever is installed.

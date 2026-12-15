@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components.repairs import repairs_flow_manager
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
@@ -27,7 +28,8 @@ from .conftest import setup_entry
 async def fix_flow(hass: HomeAssistant, issue_id: str) -> tuple[Any, dict[str, Any]]:
     """Start the repair flow of an issue."""
     assert await async_setup_component(hass, "repairs", {})
-    manager = hass.data["repairs"]["flow_manager"]
+    manager = repairs_flow_manager(hass)
+    assert manager is not None
     result = await manager.async_init(DOMAIN, data={"issue_id": issue_id})
     return manager, result
 
