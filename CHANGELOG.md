@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.3 (2026-12-15)
+
+- Fix Home Assistant 2026.12 slowing down or freezing with Mysa Local
+  installed (#60). Mysa Local set three device details in a way 2026.12
+  reports as deprecated, and each report is slow. It happened for every entity
+  on every cloud and MQTT update, so installs with many thermostats stalled
+  for seconds at a time. Thanks to @wildenrou for the report and
+  @jeanmichelaudet for the fix (#61).
+- Signing in again after a sign-in stopped working no longer logs a
+  deprecation report on Home Assistant 2026.11 and later.
+- Tested on Home Assistant 2026.12.2; the minimum stays 2026.9.
+
 ## 0.9.2 (2026-11-15)
 
 - Requires mysa-client 0.4.0.
