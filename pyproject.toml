@@ -16,7 +16,7 @@ test-common = [
     "aiohomekit==4.0.1",  # Integration tests use aiohomekit's fake accessories.
 ]
 test = [
-    "pytest-homeassistant==2026.11.1",  # Home Assistant 2026.11.1
+    "pytest-homeassistant==2026.12.2",  # Home Assistant 2026.12.2
     "pytest-cov==7.1.0",
     { include-group = "test-common" },
 ]

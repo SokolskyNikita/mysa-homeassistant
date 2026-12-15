@@ -138,7 +138,7 @@ class MysaReauthFlow(ConfigFlow):
                     return self.async_abort(reason="wrong_account")
                 # Keep the sign-in's save-password choice; a saved password is
                 # replaced by the one just entered.
-                return self.async_update_reload_and_abort(
+                result = self.async_update_and_abort(
                     entry,
                     data_updates=sign_in_data(
                         user_input,
@@ -147,6 +147,11 @@ class MysaReauthFlow(ConfigFlow):
                         save=CONF_PASSWORD in entry.data,
                     ),
                 )
+                # The update listener ignores a new token, so it won't reload
+                # for this; async_update_reload_and_abort is reported by Home
+                # Assistant for an entry that has an update listener.
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                return result
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=self.add_suggested_values_to_schema(
