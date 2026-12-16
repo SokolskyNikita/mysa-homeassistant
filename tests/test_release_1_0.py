@@ -125,3 +125,16 @@ async def test_losing_and_regaining_a_thermostat_is_logged_once_each(
         controller.aliases[HKID].available = True
         await local.async_poll()
         assert lines()[1:] == ["Living Room is reachable on the local network again"]
+
+
+async def test_runtime_counts_real_time_when_the_clocks_go_forward(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """One hour of heating across the spring change is one hour, not two."""
+    await hass.config.async_set_time_zone("America/Toronto")
+    # 01:30 EST on 2027-03-14; the clocks go forward from 02:00 EST to 03:00 EDT.
+    freezer.move_to(datetime(2027, 3, 14, 6, 30, tzinfo=UTC))
+    tracker = RuntimeTracker()
+    tracker.update(True)
+    freezer.tick(timedelta(hours=1))  # 03:30 EDT, two hours later on the clock
+    assert tracker.total() == pytest.approx(3600)
