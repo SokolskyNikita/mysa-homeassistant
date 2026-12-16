@@ -578,6 +578,10 @@ class ThermostatSteps(FlowHandler[Any, Any, Any]):
         device_id, model, name = self._thermostat.account_device
         client = self._account_client()
         if client is None:
+            if not self._thermostat.account_optional:
+                # Asked for outright, and the cloud was turned off or signed
+                # out since the page opened: say so instead of "added".
+                return self.async_abort(reason="cloud_unavailable")
             return await self._async_account_done()
         errors: dict[str, str] = {}
         detail = ""

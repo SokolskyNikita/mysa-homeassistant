@@ -2,8 +2,9 @@ name: Newer Home Assistant
 
 # Tests.yml tests the versions pinned in pyproject.toml. This workflow runs the
 # suite on the newest stable and beta Home Assistant as an early warning, so a
-# new deprecation shows up during the beta rather than after the release. It
-# never blocks a merge.
+# new deprecation shows up during the beta rather than after the release. On a
+# pull request a failure is shown but never blocks the merge. The weekly and
+# manual runs fail, so GitHub notifies about them.
 
 on:
   pull_request:
@@ -22,7 +23,7 @@ jobs:
   pytest:
     name: Pytest (Home Assistant ${{ matrix.channel }})
     runs-on: ubuntu-latest
-    continue-on-error: true
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
     strategy:
       fail-fast: false
       matrix:

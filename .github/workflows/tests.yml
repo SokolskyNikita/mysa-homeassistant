@@ -22,6 +22,9 @@ jobs:
             group: test-min
           - ha: "2026.12.2"
             group: test
+            # Lowest total coverage that passes, in percent; only the newest
+            # release enforces it. It was 96.9 when this was set.
+            coverage-floor: 96
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,4 +39,6 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --group ${{ matrix.group }}
       - name: Run tests
-        run: python -m pytest -n auto --cov=custom_components.mysa_local --cov-report=term-missing
+        env:
+          COVERAGE_FLOOR: ${{ matrix.coverage-floor }}
+        run: python -m pytest -n auto --cov=custom_components.mysa_local --cov-report=term-missing ${COVERAGE_FLOOR:+--cov-fail-under=$COVERAGE_FLOOR}
