@@ -232,6 +232,10 @@ async def test_cloud_only_mode_supersedes_pending_local_mode(
     hass, controller, cloud
 ) -> None:
     """Fan-only has no HomeKit value, but still supersedes an older mode write."""
+    # mysa-client refuses a mode the thermostat doesn't list.
+    cloud.capabilities["features"]["climateControl"]["mode"]["validValues"].append(
+        "fanOnly"
+    )
     entry = hub_entry()
     await _setup_with_local_write_timeout(hass, entry)
     thermostat = next(iter(entry.runtime_data.thermostats.values()))
@@ -267,6 +271,10 @@ async def test_multi_field_cloud_write_is_reconciled_once(
     hass, controller, cloud
 ) -> None:
     """A multi-field command gets one replay after an older local write."""
+    # mysa-client refuses a mode the thermostat doesn't list.
+    cloud.capabilities["features"]["climateControl"]["mode"]["validValues"].append(
+        "fanOnly"
+    )
     entry = hub_entry()
     await _setup_with_local_write_timeout(hass, entry)
     thermostat = next(iter(entry.runtime_data.thermostats.values()))

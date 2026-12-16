@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.helpers import update_coordinator
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -108,6 +109,12 @@ class CloudData:
 
 def _health_clock(state: DeviceState) -> tuple[datetime | None, datetime | None]:
     return state.reading_time, state.power_time
+
+
+# Home Assistant 2026.12 added this; earlier versions get the plain failure.
+UpdateFailedUnreachable: type[UpdateFailed] = getattr(
+    update_coordinator, "UpdateFailedUnreachable", UpdateFailed
+)
 
 
 def translated_error(key: str, **placeholders: str) -> HomeAssistantError:
@@ -257,7 +264,14 @@ class MysaCloudCoordinator(DataUpdateCoordinator[CloudData]):
                 ) from err
             except MysaError as err:
                 self._backoff()
-                raise UpdateFailed(
+                # Mysa's servers being out of reach is not a fault here: Home
+                # Assistant 2026.12 and later log it at info, not error.
+                failed = (
+                    UpdateFailedUnreachable
+                    if isinstance(err, MysaConnectionError)
+                    else UpdateFailed
+                )
+                raise failed(
                     translation_domain=DOMAIN,
                     translation_key="cloud_unavailable",
                     translation_placeholders={"error": error_category(err)},

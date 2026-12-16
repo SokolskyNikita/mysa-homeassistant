@@ -12,6 +12,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from mysa_client.cloud import OWNER_REPORTED_MODELS, TESTED_MODELS
 from mysa_client.homekit import (
     AccessoryInfo,
     HomeKitMalformedPinError,
@@ -191,3 +192,12 @@ def thermostat_subentry(
         title=title,
         unique_id=device_id,
     )
+
+
+def needs_untested_notice(model: str | None) -> bool:
+    """True for a model nobody has tested or reported on.
+
+    Setup shows the "Untested model" notice for these only: a model its owners
+    have reported working locally no longer gets it.
+    """
+    return model not in TESTED_MODELS | OWNER_REPORTED_MODELS

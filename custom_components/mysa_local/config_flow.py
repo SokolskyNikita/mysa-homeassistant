@@ -24,7 +24,6 @@ from homeassistant.helpers.selector import (
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from mysa_client.cloud import (
     MODEL_NAMES,
-    TESTED_MODELS,
     Bootstrap,
     MysaAuth,
     MysaClient,
@@ -72,6 +71,7 @@ from .flows.shared import (
     configured_hkids,
     homekit_device_candidates,
     hub_entry,
+    needs_untested_notice,
     thermostat_subentry,
 )
 from .flows.subentry import ThermostatSubentryFlow
@@ -437,7 +437,7 @@ class MysaConfigFlow(ThermostatSteps, MysaReauthFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Show the untested-model notice if needed, then create the entry."""
         models = [item["data"].get(CONF_MODEL) for item in self._pending]
-        untested = next((m for m in models if m not in TESTED_MODELS), None)
+        untested = next((m for m in models if needs_untested_notice(m)), None)
         if untested is not None and user_input is None:
             return self._untested_form("finish", untested)
         await self.async_set_unique_id(DOMAIN, raise_on_progress=False)

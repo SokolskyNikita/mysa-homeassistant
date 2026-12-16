@@ -15,11 +15,13 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 from mysa_client.cloud import (
+    MAX_SCHEDULE_EVENTS,
     Mode,
     MysaNotFoundError,
     Setpoint,
     SetpointError,
     SetpointRules,
+    schedule_event_limit,
 )
 from mysa_client.cloud.holds import async_apply_hold, resolve_hold
 from mysa_client.cloud.schedule_workflow import (
@@ -283,6 +285,7 @@ def build_events(
     *,
     rules: SetpointRules,
     unit: Unit = "C",
+    max_events: int = MAX_SCHEDULE_EVENTS,
 ) -> list[dict[str, Any]]:
     """Turn the service action's events into Mysa schedule events.
 
@@ -290,6 +293,15 @@ def build_events(
     step, and one outside the mode's range is refused before anything is
     sent. An off event's temperature is dropped.
     """
+    # One event per listed day. Mysa stores a longer schedule without an
+    # error and the thermostat then misbehaves, so mysa-client refuses it.
+    count = sum(len(event.get("days", ())) for event in events)
+    if count > max_events:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="schedule_too_many_events",
+            translation_placeholders={"count": str(count), "limit": str(max_events)},
+        )
     try:
         return build_schedule_events(
             events,
@@ -297,9 +309,17 @@ def build_events(
             client_key=CLIENT_KEY,
             rules=rules,
             unit=unit,
+            max_events=max_events,
         )
     except SetpointError as err:
         raise setpoint_error(err, unit) from err
+    except ValueError as err:
+        # Two events at one day and time, say; mysa-client words the reason.
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="schedule_refused",
+            translation_placeholders={"reason": str(err)},
+        ) from err
 
 
 def _schedule_content_matches(actual: dict[str, Any], expected: dict[str, Any]) -> bool:
@@ -324,7 +344,13 @@ async def async_set_schedule(
         }
         for event in events
     ]
-    encoded_events = build_events(events, Mode.HEAT, rules=thermostat.rules, unit=unit)
+    encoded_events = build_events(
+        events,
+        Mode.HEAT,
+        rules=thermostat.rules,
+        unit=unit,
+        max_events=schedule_event_limit(thermostat.family),
+    )
     if not encoded_events:
         raise HomeAssistantError("A schedule must include at least one event day.")
     store = _schedule_store(thermostat.hass, thermostat.device_id)

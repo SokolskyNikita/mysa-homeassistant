@@ -21,7 +21,6 @@ from homeassistant.helpers.selector import (
 )
 from mysa_client.cloud import (
     MODEL_NAMES,
-    TESTED_MODELS,
     MysaError,
 )
 from mysa_client.cloud.const import (
@@ -58,6 +57,7 @@ from .shared import (
     homekit_device_candidates,
     local_line,
     names_differ,
+    needs_untested_notice,
     thermostat_subentry,
 )
 from .thermostat import ThermostatSteps
@@ -202,7 +202,7 @@ class ThermostatSubentryFlow(ThermostatSteps, ConfigSubentryFlow):
         """Untested-model notice, then create."""
         assert self._pending_sub is not None
         model = self._pending_sub["data"].get(CONF_MODEL)
-        if model not in TESTED_MODELS and user_input is None:
+        if needs_untested_notice(model) and user_input is None:
             return self._untested_form("confirm", model)
         return self.async_create_entry(
             title=self._pending_sub["title"],

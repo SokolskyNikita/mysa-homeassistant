@@ -162,6 +162,8 @@ class RuntimeTracker:
         """Start at zero for today."""
         self.day: date = dt_util.now().date()
         self.seconds = 0.0
+        # In UTC: two local times an hour apart on the clock are two hours
+        # apart when the clocks go back between them.
         self._since: datetime | None = None
 
     def restore(self, day: date, seconds: float) -> None:
@@ -181,7 +183,7 @@ class RuntimeTracker:
             return
         # A heating cycle that runs past midnight counts from midnight today.
         if self._since is not None:
-            self._since = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            self._since = dt_util.as_utc(dt_util.start_of_local_day(now))
         self.day = now.date()
         self.seconds = 0.0
 
@@ -189,17 +191,20 @@ class RuntimeTracker:
         """Record the relay state as of now (None = unknown, treated as off)."""
         now = dt_util.now()
         self._roll(now)
+        utc = dt_util.as_utc(now)
         if self._since is not None:
-            self.seconds += max(0.0, (now - self._since).total_seconds())
+            self.seconds += max(0.0, (utc - self._since).total_seconds())
             self._since = None
         if heating:
-            self._since = now
+            self._since = utc
 
     def total(self) -> float:
         """Seconds today, including a heating cycle that is still running."""
         now = dt_util.now()
         self._roll(now)
-        running = (now - self._since).total_seconds() if self._since else 0.0
+        if self._since is None:
+            return self.seconds
+        running = (dt_util.as_utc(now) - self._since).total_seconds()
         return self.seconds + max(0.0, running)
 
 
@@ -579,22 +584,13 @@ class Thermostat:
     @property
     def has_light_sensor(self) -> bool:
         """True if the paired HomeKit accessory advertises a light sensor."""
-        return (
-            AMBIENT_LIGHT is not None
-            and self.local is not None
-            and self.local.supports(AMBIENT_LIGHT)
-        )
+        return self.local is not None and self.local.supports(AMBIENT_LIGHT)
 
     @property
     def illuminance(self) -> float | None:
         """Ambient light in lux. Only HomeKit reports it; no cloud fallback."""
         local = self.local
-        if (
-            AMBIENT_LIGHT is None
-            or local is None
-            or not local.available
-            or AMBIENT_LIGHT in local.failed_fields
-        ):
+        if local is None or not local.available or AMBIENT_LIGHT in local.failed_fields:
             return None
         value = local.values.get(AMBIENT_LIGHT)
         return value if isinstance(value, float) else None
