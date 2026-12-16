@@ -6,7 +6,7 @@
 
 > Unofficial and unaffiliated with Mysa. Use at your own risk.
 
-Control Mysa thermostats over your local network through HomeKit. Setpoint, mode, room temperature and heating state work without a Mysa account or internet connection.
+[Mysa](https://getmysa.com) makes Wi-Fi smart thermostats for electric baseboard, in-floor and mini-split heating and cooling. Mysa Local controls them from Home Assistant over your local network through HomeKit. Setpoint, mode, room temperature and heating state work without a Mysa account or internet connection.
 
 An optional Mysa sign-in adds settings, schedules, firmware checks, cloud control when the local connection fails, and live humidity and heating duty-cycle readings over [MQTT](docs/mqtt.md).
 
@@ -54,8 +54,10 @@ Once it is installed and Home Assistant has restarted, follow the [setup guide](
 - [Model compatibility: what works on which model](docs/compatibility.md)
 - [Entities, options, credentials, and account management](docs/guides/usage.md)
 - [Schedules and holds with action examples](docs/guides/schedules.md)
+- [Automation examples: away hold, connection alert, long heating alert](docs/guides/automations.md)
 - [Local control and cloud reading freshness](docs/guides/behavior.md)
 - [Enable MQTT and understand fallback](docs/mqtt.md)
+- [Remove a thermostat or uninstall the integration](docs/guides/usage.md#remove-mysa-local)
 - [Troubleshoot common problems](docs/guides/troubleshooting.md)
 - [Debug and report a problem, or test an untested model](docs/guides/debugging.md)
 - [All documentation and maintainer references](docs/README.md)

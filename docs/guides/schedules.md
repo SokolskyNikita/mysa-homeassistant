@@ -49,3 +49,5 @@ data:
 ```
 
 A hold needs an existing Mysa schedule. For schedules managed entirely by Home Assistant, use automations that call the climate entity's normal actions. Those use local control while the thermostat is paired and reachable.
+
+[Automation examples](automations.md#hold-a-lower-temperature-while-everyone-is-away) has a complete automation that holds a temperature while everyone is away and resumes the schedule afterwards.

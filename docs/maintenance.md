@@ -9,8 +9,9 @@ references are maintained in [`mysa-client`](https://github.com/SokolskyNikita/m
 | --- | --- |
 | Overview, installation, and supported models | [README](../README.md) |
 | Pairing, migration, saved codes, and recovery | [Setup guide](guides/setup.md) |
-| Entities, options, account controls, runtime, energy, and privacy | [Usage guide](guides/usage.md) |
+| Entities, options, account controls, removal, runtime, energy, and privacy | [Usage guide](guides/usage.md) |
 | Schedule/hold actions and YAML examples | [Schedule guide](guides/schedules.md) |
+| Complete automation examples | [Automation examples](guides/automations.md) |
 | Local/cloud source policy and HTTPS freshness | [Behavior guide](guides/behavior.md) |
 | Troubleshooting and diagnostic capture | [Troubleshooting guide](guides/troubleshooting.md) |
 | Experimental model controls and reports | [Model compatibility](compatibility.md) |

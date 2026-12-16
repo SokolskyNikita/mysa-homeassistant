@@ -10,6 +10,7 @@ Entities depend on the thermostat's capabilities and reported data. The [newer-m
 |---|---|---|
 | Climate and room temperature | Local, with cloud fallback | Setpoint, supported modes, room temperature and reported heating state; also creates a separate temperature sensor |
 | AC fan speed and swing | Cloud | Fan speed plus vertical and horizontal swing, where the remote supports them |
+| Central HVAC fan speed | Cloud | A separate Fan speed select with the speeds the thermostat advertises for its current mode, out of Off, Speed 1 to 7, Sleep and Auto. Fan on, auto and off stay on the climate entity. Unavailable in a mode with no fan speeds. Untested on hardware; see [Central HVAC](../compatibility.md#central-hvac) |
 | Humidity | MQTT, with cloud fallback | Also shown on the climate entity; see the [MQTT guide](../mqtt.md) |
 | Illuminance | Local only | Lux from the thermostat's HomeKit light sensor. Created only when the paired accessory advertises one (reported on In-Floor `INF-V1-0`, not verified on hardware); unavailable while HomeKit is down |
 | Display units | Local, with cloud fallback | Celsius or Fahrenheit on the thermostat's screen; does not change Home Assistant's units |
@@ -91,7 +92,37 @@ Remove from my Mysa account attempts to detach the thermostat's Mysa schedules a
 
 Re-adding sends the name, home and time zone without the newer app's settings defaults. This avoids explicitly overwriting settings such as heater type. The live tests and limits of settings retention are described under [Adding and removing devices](../cloud-workflows.md#adding-and-removing-devices).
 
-Deleting a thermostat from Home Assistant removes Mysa Local's HomeKit pairing. It does not remove the thermostat from your Mysa account.
+Deleting a thermostat from Home Assistant removes Mysa Local's HomeKit pairing. It does not remove the thermostat from your Mysa account. See [Remove Mysa Local](#remove-mysa-local).
+
+## Remove Mysa Local
+
+Remove thermostats and the integration in Home Assistant before you uninstall the files. Unpairing is done by Mysa Local, so it cannot happen once the files are gone.
+
+### Remove one thermostat
+
+1. Open Settings → Devices & services → Mysa Local.
+2. Open the thermostat's menu and choose **Delete**.
+
+This removes the thermostat's device and entities from Home Assistant. If it was paired locally, Mysa Local unpairs it, so it can be paired with another HomeKit controller or with Mysa Local again, and forgets its [remembered HomeKit code](setup.md#remembering-setup-codes). The other thermostats and your Mysa sign-in are kept.
+
+The thermostat stays on your Mysa account, with its Mysa schedule. To take it off the account as well, use **Remove from my Mysa account** under [per-thermostat settings](#per-thermostat-settings) before you delete it, or remove it in the Mysa app.
+
+### Remove the integration
+
+1. Open Settings → Devices & services → Mysa Local.
+2. Open the integration's menu and choose **Delete**.
+
+This unpairs every locally paired thermostat, forgets all remembered HomeKit codes and discards the [saved Mysa sign-in](#saved-sign-in), including a saved password. The thermostats stay on your Mysa account and keep their Mysa schedules. To keep the sign-in, remove thermostats one at a time instead.
+
+### If a thermostat could not be unpaired
+
+Unpairing needs the thermostat to answer on your network, and Mysa Local waits 15 seconds for it. If the thermostat was offline or unreachable, Home Assistant still removes it, but the thermostat keeps the old pairing and refuses a new one. The same happens when a thermostat is deleted while Mysa Local is disabled or has failed to start. Reset the thermostat before pairing it again: see "Pairing fails after removing the thermostat from HA" under [common symptoms](troubleshooting.md#common-symptoms). On a Baseboard V1, V2 or Lite a reset also removes its Wi-Fi, schedule and settings, so it must be set up again. See [resetting](../compatibility.md#things-that-apply-to-every-model).
+
+### Uninstall the files
+
+1. Remove the integration as described above.
+2. In Marketplace or HACS, open Mysa Local and remove it. For a manual installation, delete the `custom_components/mysa_local` directory from your Home Assistant configuration directory.
+3. Restart Home Assistant.
 
 ## Runtime and energy
 
