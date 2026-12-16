@@ -66,8 +66,10 @@ EMAIL = "user@example.com"
 PASSWORD = "hunter2-but-longer"
 REFRESH_TOKEN = "refresh-token-1"
 PAIRING_CODE = "111-22-333"
-ACCOUNT_ISSUE = f"not_on_account_{DEVICE_ID}"
-LOCAL_ISSUE = f"cloud_only_{DEVICE_ID}"
+SUBENTRY_ID = "01JTESTSUBENTRY00000000000"
+ACCOUNT_ISSUE = f"not_on_account_{SUBENTRY_ID}"
+LOCAL_ISSUE = f"cloud_only_{SUBENTRY_ID}"
+UNREACHABLE_ISSUE = f"local_unreachable_{SUBENTRY_ID}"
 
 PAIRING_DATA = {
     "AccessoryPairingID": HKID,
@@ -184,6 +186,7 @@ def thermostat_subentry(
         data[CONF_PAIRING] = dict(pairing)
     return {
         "data": data,
+        "subentry_id": SUBENTRY_ID,
         "subentry_type": SUBENTRY_THERMOSTAT,
         "title": "Living Room",
         "unique_id": DEVICE_ID,
@@ -227,10 +230,18 @@ def hub_entry(
             "scan_interval": 60,
             **(options or {}),
         },
-        subentries_data=subentries
-        if subentries is not None
-        else [thermostat_subentry()],
+        subentries_data=_one_fixed_id(
+            subentries if subentries is not None else [thermostat_subentry()]
+        ),
     )
+
+
+def _one_fixed_id(subentries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep SUBENTRY_ID on the first thermostat; the rest get generated IDs."""
+    return [
+        sub if index == 0 else {k: v for k, v in sub.items() if k != "subentry_id"}
+        for index, sub in enumerate(subentries)
+    ]
 
 
 # ---- HomeKit --------------------------------------------------------------

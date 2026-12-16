@@ -1,8 +1,10 @@
 {
   "domain": "mysa_local",
   "name": "Mysa Local",
+  "categories": ["climate.thermostats_heating"],
   "codeowners": ["@SokolskyNikita"],
   "config_flow": true,
+  "connectivity": ["homekit", "cloud"],
   "dependencies": ["zeroconf"],
   "documentation": "https://github.com/SokolskyNikita/mysa-homeassistant",
   "homekit": {

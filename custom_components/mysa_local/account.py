@@ -31,6 +31,8 @@ ACCOUNT_OFF: Final = "not_on_account"
 # Repair issue ID prefixes; the thermostat's device ID follows.
 ISSUE_NOT_ON_ACCOUNT: Final = "not_on_account"
 ISSUE_CLOUD_ONLY: Final = "cloud_only"
+ISSUE_LOCAL_UNREACHABLE: Final = "local_unreachable"
+ISSUE_KINDS: Final = (ISSUE_NOT_ON_ACCOUNT, ISSUE_CLOUD_ONLY, ISSUE_LOCAL_UNREACHABLE)
 
 
 def can_claim(device_id: str, model: str | None) -> bool:
@@ -132,11 +134,49 @@ async def async_refresh_account(entry: MysaConfigEntry) -> None:
         await cloud.async_refresh()
 
 
+def issue_id(kind: str, subentry_id: str) -> str:
+    """Name a thermostat's repair issue after its subentry, never its device ID.
+
+    Home Assistant copies every issue ID into a diagnostics download as it is,
+    and a device ID is the thermostat's Wi-Fi MAC address.
+    """
+    return f"{kind}_{subentry_id}"
+
+
 @callback
-def async_delete_account_issues(hass: HomeAssistant, device_id: str) -> None:
+def async_delete_issues(hass: HomeAssistant, subentry_id: str) -> None:
+    """Drop every repair issue of one thermostat."""
+    for kind in ISSUE_KINDS:
+        ir.async_delete_issue(hass, DOMAIN, issue_id(kind, subentry_id))
+
+
+@callback
+def async_delete_account_issues(hass: HomeAssistant, subentry_id: str) -> None:
     """Drop the account repair issues of one thermostat."""
-    for prefix in (ISSUE_NOT_ON_ACCOUNT, ISSUE_CLOUD_ONLY):
-        ir.async_delete_issue(hass, DOMAIN, f"{prefix}_{device_id}")
+    for kind in (ISSUE_NOT_ON_ACCOUNT, ISSUE_CLOUD_ONLY):
+        ir.async_delete_issue(hass, DOMAIN, issue_id(kind, subentry_id))
+
+
+@callback
+def async_delete_orphan_issues(hass: HomeAssistant) -> None:
+    """Drop issues that belong to no current thermostat.
+
+    Until 0.9.3 the issues were named after the device ID. Home Assistant keeps
+    an issue's ID after the issue clears, so the old ones are removed here; a
+    warning someone had ignored under its old name shows once more.
+    """
+    current = {
+        subentry_id
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        for subentry_id in entry.subentries
+    }
+    for domain, name in list(ir.async_get(hass).issues):
+        if domain != DOMAIN:
+            continue
+        for kind in ISSUE_KINDS:
+            if name.startswith(f"{kind}_") and name[len(kind) + 1 :] not in current:
+                ir.async_delete_issue(hass, DOMAIN, name)
+                break
 
 
 @callback
@@ -156,7 +196,7 @@ def async_update_account_issues(hass: HomeAssistant, entry: MysaConfigEntry) -> 
     for thermostat in runtime.thermostats.values():
         device_id = thermostat.device_id
         if runtime.cloud is None:
-            async_delete_account_issues(hass, device_id)
+            async_delete_account_issues(hass, thermostat.subentry_id)
             continue
         status = cloud_account_status(runtime.cloud, device_id)
         if status is None:
@@ -168,8 +208,8 @@ def async_update_account_issues(hass: HomeAssistant, entry: MysaConfigEntry) -> 
         }
         placeholders = {"name": thermostat.name}
         model = thermostat.model
-        account_issue = f"{ISSUE_NOT_ON_ACCOUNT}_{device_id}"
-        local_issue = f"{ISSUE_CLOUD_ONLY}_{device_id}"
+        account_issue = issue_id(ISSUE_NOT_ON_ACCOUNT, thermostat.subentry_id)
+        local_issue = issue_id(ISSUE_CLOUD_ONLY, thermostat.subentry_id)
         if status == ACCOUNT_OFF:
             fixable = can_claim(device_id, model)
             key = "not_on_account" if thermostat.has_local else "removed_from_account"

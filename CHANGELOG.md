@@ -10,6 +10,19 @@
 - The "Untested model" notice asks for a day of use and three quick checks
   before the diagnostics are downloaded, and the model report form asks for the
   results of those checks.
+- A diagnostics download could contain a thermostat's ID, which is its Wi-Fi
+  MAC address, while one of its repair warnings was open or had been shown
+  before: Home Assistant adds the names of an integration's repair issues to
+  the file, and Mysa Local named them after the thermostat's ID. They are now
+  named after the thermostat's entry in Home Assistant, and the old names are
+  removed at startup. A warning you had ignored may show once more.
+- After an entity's ID was changed, the card could keep showing the old value
+  after a change made from Home Assistant, until the integration was reloaded.
+- Entity IDs now change in place on Home Assistant 2026.11 and later, as
+  2027.11 will require.
+- The store listing says Mysa Local is for thermostats and heating and that it
+  connects over HomeKit and the cloud, and no longer repeats the installation
+  steps under the install button.
 
 ## 0.9.3 (2026-12-15)
 

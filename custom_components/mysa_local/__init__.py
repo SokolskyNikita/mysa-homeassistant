@@ -34,7 +34,13 @@ from homeassistant.helpers.typing import ConfigType
 from mysa_client.cloud import MysaAuth, MysaClient, MysaError
 from mysa_client.homekit import pairing_identity
 
-from .account import async_delete_account_issues, async_update_account_issues
+from .account import (
+    ISSUE_LOCAL_UNREACHABLE,
+    async_delete_issues,
+    async_delete_orphan_issues,
+    async_update_account_issues,
+    issue_id,
+)
 from .cloud_coordinator import MysaCloudCoordinator
 from .const import (
     CONF_CLOUD_ENABLED,
@@ -204,6 +210,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MysaConfigEntry) -> bool
         client=client, cloud=cloud, fingerprint=_fingerprint(entry), history=history
     )
     entry.runtime_data = runtime
+    async_delete_orphan_issues(hass)
     if auth is not None and entry.options.get(CONF_MQTT_ENABLED, True):
         runtime.mqtt = MysaMqttCoordinator(
             hass, entry, auth.async_get_id_token, history=history
@@ -415,14 +422,14 @@ def _async_check_local_health(
 ) -> None:
     """Raise a repair issue when a thermostat's LAN path stays down."""
     for thermostat in entry.runtime_data.thermostats.values():
-        issue_id = f"local_unreachable_{thermostat.device_id}"
+        unreachable = issue_id(ISSUE_LOCAL_UNREACHABLE, thermostat.subentry_id)
         down = thermostat.local.down_for() if thermostat.local else None
         if down is not None and down >= LOCAL_DOWN_ISSUE_AFTER:
             assert thermostat.local is not None
             ir.async_create_issue(
                 hass,
                 DOMAIN,
-                issue_id,
+                unreachable,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key=(
@@ -438,7 +445,7 @@ def _async_check_local_health(
                 learn_more_url=f"{ISSUES_URL}",
             )
         else:
-            ir.async_delete_issue(hass, DOMAIN, issue_id)
+            ir.async_delete_issue(hass, DOMAIN, unreachable)
     # Without the cloud this is the only regular update of the device info.
     _async_update_devices(hass, entry)
 
@@ -451,8 +458,7 @@ async def _async_update_listener(hass: HomeAssistant, entry: MysaConfigEntry) ->
     for subentry_id, thermostat in runtime.thermostats.items():
         if subentry_id in entry.subentries:
             continue
-        ir.async_delete_issue(hass, DOMAIN, f"local_unreachable_{thermostat.device_id}")
-        async_delete_account_issues(hass, thermostat.device_id)
+        async_delete_issues(hass, subentry_id)
         if thermostat.local is None:
             continue
         LOGGER.info(
@@ -493,7 +499,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: MysaConfigEntry) -> Non
     for subentry in entry.subentries.values():
         if pairing := subentry.data.get(CONF_PAIRING):
             await async_unpair(hass, pairing)
-        ir.async_delete_issue(
-            hass, DOMAIN, f"local_unreachable_{subentry.data.get(CONF_DEVICE_ID)}"
-        )
-        async_delete_account_issues(hass, str(subentry.data.get(CONF_DEVICE_ID)))
+        async_delete_issues(hass, subentry.subentry_id)
+    # The entry is already gone, so this also clears the names 0.9.3 and
+    # earlier gave them.
+    async_delete_orphan_issues(hass)
