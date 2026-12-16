@@ -4,7 +4,7 @@ Last reviewed: **2026-11-15**
 
 Documentation reconciled: **2026-10-14**
 
-Integration version: **Mysa Local 0.9.3**
+Integration version: **Mysa Local 1.0.0**
 
 Most statuses were assessed on **2026-10-12 / 0.6.0**. MGT-COMMAND-06 and MGT-COMMAND-09 were reviewed again for 0.9.0, 0.9.1 and 0.9.2, and MGT-QUALITY-02 counts community hardware reports up to 2026-11-15. Other rows keep their 0.6.0 assessment; historical observations retain their own release dates.
 
@@ -15,9 +15,9 @@ owns direct request methods, codecs, parsers, and protocol evidence. The two
 maps have independent rows and percentages.
 
 <!-- api-progress:start -->
-![Integration & management: 35 of 45 implemented (77.8 percent)](management-progress.svg)
+![Integration & management: 36 of 45 implemented (80 percent)](management-progress.svg)
 
-**01 Integration & management:** 35 of 45 known rows fully implemented (77.8%). Partial: 8; missing: 2.
+**01 Integration & management:** 36 of 45 known rows fully implemented (80%). Partial: 7; missing: 2.
 
 | Layer | Category | Implemented | Partial | Missing | Total |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -25,7 +25,7 @@ maps have independent rows and percentages.
 | Integration & management | Command handling | 9 | 1 | 0 | 10 |
 | Integration & management | Lifecycle & recovery | 9 | 0 | 0 | 9 |
 | Integration & management | Managed workflows | 7 | 1 | 1 | 9 |
-| Integration & management | Verification | 1 | 5 | 0 | 6 |
+| Integration & management | Verification | 2 | 4 | 0 | 6 |
 <!-- api-progress:end -->
 
 [Open the management map at full size](management-progress.svg). Each tile is
@@ -136,7 +136,7 @@ evidence, and explicit remaining gaps.
 | <a id="mgt-quality-02"></a>MGT-QUALITY-02 | Validate each remaining supported profile on matching hardware: non-Lite Baseboard generations, In-floor, Mini-Split AC, Baseboard V3, Central HVAC, and Climate Sensor. Confirm only applicable advertised controls appear, compare state and reversible writes with the Mysa app/device, and record model/firmware-specific exceptions. | Partial | [Current hardware limits](progress.md#research-and-hardware-limits), [newer-model evidence and test limits](../new-cloud-models.md#evidence-and-automated-tests), [synthetic newer-model regressions](../../tests/test_new_cloud_models.py). The maintainer-tested Lite profile does not cover these models. Community reports cover parts of some: Baseboard V1 pairing ([#26](https://github.com/SokolskyNikita/mysa-homeassistant/issues/26)), V3 import and readings ([#30](https://github.com/SokolskyNikita/mysa-homeassistant/issues/30)), and In-Floor and Baseboard V2 °F setpoints ([#32](https://github.com/SokolskyNikita/mysa-homeassistant/issues/32)). No report covers Mini-Split AC, Central HVAC or Climate Sensor, or HA-initiated writes on V3; newer-model fixtures are app-derived, not hardware captures. Keep newer-model support marked experimental until its applicable device checks pass. |
 | <a id="mgt-quality-03"></a>MGT-QUALITY-03 | Explain and resolve the observed case where one Lite accepted cloud setpoint/OFF commands without a confirmed local change while another applied them. | Partial | [Confirmation regression](../../tests/test_cloud_completion.py#L180). The cause and any reliable recovery procedure remain unknown; determine whether this is device/firmware behavior, cloud acceptance semantics, or a timing/recovery issue. |
 | <a id="mgt-quality-04"></a>MGT-QUALITY-04 | Verify an offered firmware release through trigger, status, installation, and installed-version transition on hardware. | Partial | [Trigger implementation](../../custom_components/mysa_local/cloud_coordinator.py), [opt-in firmware regression](../../tests/test_features.py#L388). The request path and user opt-in behavior are covered; no available release has been installed for end-to-end validation. |
-| <a id="mgt-quality-05"></a>MGT-QUALITY-05 | Calculate daily runtime/derived energy across spring-forward and fall-back transitions using elapsed UTC time while keeping local calendar-day boundaries. | Partial | [Runtime aggregation](../../custom_components/mysa_local/thermostat.py), [current runtime regression](../../tests/test_features.py#L166). Runtime still uses local-calendar calculations around daylight-saving changes; UTC elapsed-time handling and regressions for both transitions are outstanding. |
+| <a id="mgt-quality-05"></a>MGT-QUALITY-05 | Calculate daily runtime/derived energy across spring-forward and fall-back transitions using elapsed UTC time while keeping local calendar-day boundaries. | Implemented | [Runtime aggregation](../../custom_components/mysa_local/thermostat.py), [fall-back regression](../../tests/test_release_1_0.py#L73), [spring-forward regression](../../tests/test_release_1_0.py#L130), [local-midnight regression](../../tests/test_release_1_0.py#L88), [current runtime regression](../../tests/test_features.py#L166). A heating cycle is measured in UTC and the day still starts at local midnight; energy is runtime times the configured wattage, so it follows. Simulated clock only. |
 | <a id="mgt-quality-06"></a>MGT-QUALITY-06 | Expose enough source/age/request/command diagnostics to explain selected data and failures while redacting credentials and household identifiers. | Implemented | [Cloud diagnostics](../../custom_components/mysa_local/diagnostics.py), [source diagnostics regression](../../tests/test_cloud_completion.py#L62), [redaction regression](../../tests/test_features.py#L359). This supports investigation; it does not imply that all bugs are known or absent. |
 
 ## Research and hardware limits
@@ -229,3 +229,10 @@ The generator reads only this repository and does not contact a thermostat.
   added for values confirmed on a Baseboard Lite.
 - **2026-12-15, 0.9.3 review:** no status changes. A fix for Home Assistant
   2026.12 (#60); the tests now run on 2026.12.2.
+- **2026-12-15, 1.0.0 review:** MGT-QUALITY-05 moved from Partial to
+  Implemented (runtime across a clock change). The integration moved to
+  mysa-client 0.6.0. Every flow error path now has a test, and CI fails under
+  96% coverage. A mode change followed by a setpoint was applied every time on
+  a Baseboard Lite over HomeKit (20 of 20) and through the cloud (24 of 24),
+  which did not reproduce the loss another project measured on Baseboard V2
+  units; MGT-QUALITY-03 stays Partial.

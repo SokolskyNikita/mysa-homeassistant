@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-15)
+
+The first 1.0 release. Nothing in it changes entity IDs, action names or
+stored settings. Tested on Home Assistant 2026.9.4 and 2026.12.2; the minimum
+stays 2026.9.
 
 - Diagnostics for a locally paired thermostat now show what it is doing (idle
   or heating), whether mysa-client could read every HomeKit value it needs, and
