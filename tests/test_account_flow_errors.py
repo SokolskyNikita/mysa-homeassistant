@@ -153,11 +153,6 @@ async def turn_cloud_off(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     assert entry.runtime_data.cloud is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="With the cloud turned off meanwhile, the account step claims "
-    "nothing but still ends with added_to_account",
-)
 async def test_account_add_after_the_cloud_was_turned_off(
     hass: HomeAssistant, cloud: FakeCloud
 ) -> None:
@@ -172,7 +167,7 @@ async def test_account_add_after_the_cloud_was_turned_off(
     result = await choose(hass, result, "account_add")
     assert cloud.claims == []
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] != "added_to_account"
+    assert result["reason"] == "cloud_unavailable"
 
 
 # ---- removing from the account, and names -----------------------------------

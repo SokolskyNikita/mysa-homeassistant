@@ -47,6 +47,9 @@
 - A signed-in install's diagnostics no longer fill with "failed" requests
   that only meant no hold was set.
 - Setup and sign-in fields have help text.
+- "Add to my Mysa account" no longer reports success when the Mysa cloud was
+  turned off or signed out after the thermostat's page was opened. Nothing
+  was added in that case, and it now says the cloud isn't available.
 
 ## 0.9.3 (2026-12-15)
 
