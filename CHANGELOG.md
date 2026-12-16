@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Diagnostics for a locally paired thermostat now show what it is doing (idle
+  or heating), whether mysa-client could read every HomeKit value it needs, and
+  any HomeKit value a new model adds. They were hidden or dropped before, which
+  made reports from untested models hard to use (#63).
+- Diagnostics say when the file was made and when the entry was set up.
+- The "Untested model" notice asks for a day of use and three quick checks
+  before the diagnostics are downloaded, and the model report form asks for the
+  results of those checks.
+
 ## 0.9.3 (2026-12-15)
 
 - Fix Home Assistant 2026.12 slowing down or freezing with Mysa Local

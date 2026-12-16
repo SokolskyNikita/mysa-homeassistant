@@ -161,6 +161,10 @@ async def async_get_config_entry_diagnostics(
         for part in (thermostat.device_id.lower(), thermostat.device_id.lower()[-6:])
     )
     diagnostics = {
+        # Together these show how long the entry had been set up when the
+        # file was made; a file from the first minutes has no use in it.
+        "generated_at": dt_util.utcnow().isoformat(),
+        "entry_created_at": entry.created_at.isoformat(),
         "integration_version": VERSION,
         "client_version": await hass.async_add_executor_job(version, "mysa-client"),
         "entry": {

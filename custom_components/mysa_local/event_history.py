@@ -14,6 +14,7 @@ from typing import Any
 from uuid import uuid4
 
 from mysa_client.cloud.observations import STATE_FIELDS, TELEMETRY_FIELDS, Observation
+from mysa_client.homekit import Field, LocalAction, LocalMode
 
 _LOGGER = logging.getLogger(__name__)
 MAX_EVENTS = 500
@@ -24,6 +25,9 @@ DEDUP_INTERVAL = timedelta(minutes=1)
 _FIELDS = (
     frozenset(STATE_FIELDS)
     | frozenset(TELEMETRY_FIELDS)
+    # Every HomeKit field mysa-client knows, so a field a new model adds shows
+    # up in its diagnostics instead of being dropped by redact_snapshot.
+    | frozenset(field.value for field in Field)
     | {
         "connected",
         "target_temperature",
@@ -149,6 +153,10 @@ _WORDS = (
             "physical_application_unverified",
         }
     )
+    # What a thermostat is doing (idle, heating) and its modes say nothing
+    # about its owner, and a model report is hard to read without them.
+    | frozenset(action.value for action in LocalAction)
+    | frozenset(mode.value for mode in LocalMode)
     | _FIELDS
 )
 _EVENT_KEYS = frozenset(
@@ -586,6 +594,12 @@ _SNAPSHOT_KEYS = frozenset(
             "fan",
             "fan_mode",
             "hvacState",
+            # mysa-client's HomeKit read health. Its error text is free text
+            # and comes out redacted.
+            "recovery",
+            "refresh_pending",
+            "last_refresh_error",
+            "missing_fields",
         }
     )
     | _FIELDS
