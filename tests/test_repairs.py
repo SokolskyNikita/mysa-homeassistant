@@ -30,7 +30,11 @@ async def fix_flow(hass: HomeAssistant, issue_id: str) -> tuple[Any, dict[str, A
     assert await async_setup_component(hass, "repairs", {})
     manager = repairs_flow_manager(hass)
     assert manager is not None
-    result = await manager.async_init(DOMAIN, data={"issue_id": issue_id})
+    # 2026.12 reads issue_id from context, as the frontend sends it, and
+    # reports it in data; 2026.9 reads it from data only.
+    result = await manager.async_init(
+        DOMAIN, context={"issue_id": issue_id}, data={"issue_id": issue_id}
+    )
     return manager, result
 
 

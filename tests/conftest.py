@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator, Generator
 from contextlib import ExitStack
+import logging
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from aiohomekit.testing import FakeController
@@ -19,6 +20,24 @@ from .harness import AiohttpClientMocker, MockConfigEntry
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Load custom_components/ in every test."""
+
+
+@pytest.fixture(autouse=True)
+def fail_on_deprecation_report(caplog: pytest.LogCaptureFixture) -> Generator[None]:
+    """Fail a test when Home Assistant reports a deprecated use by Mysa Local.
+
+    Home Assistant logs these reports instead of raising, so without this a
+    suite run on a newer release passes while the integration misbehaves.
+    """
+    yield
+    reports = [
+        message
+        for record in (*caplog.get_records("setup"), *caplog.get_records("call"))
+        if record.levelno >= logging.WARNING
+        and "mysa_local" in (message := record.getMessage())
+        and message.startswith(("Detected that custom integration", "The deprecated"))
+    ]
+    assert not reports, "\n".join(reports)
 
 
 @pytest.fixture(autouse=True)
