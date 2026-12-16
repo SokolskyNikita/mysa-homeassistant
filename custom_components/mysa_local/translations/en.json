@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Add a Mysa thermostat",
-        "description": "Mysa Local controls Mysa thermostats over your own network (HomeKit), with Mysa's cloud as an optional extra.\n\nTested so far on the Mysa Baseboard Lite (BB-V2-0-L). Other models are supported through Mysa's capability data but are untested.",
+        "description": "Mysa Local controls Mysa thermostats over your own network (HomeKit), with Mysa's cloud as an optional extra.\n\nTested on the Mysa Baseboard Lite (BB-V2-0-L). Owners report the Baseboard V2 (BB-V2-0) and In-Floor (INF-V1-0) working locally. Other models are supported through Mysa's capability data but are untested.",
         "menu_options": {
           "pick": "Pair a thermostat on this network",
           "takeover": "Move a thermostat from the HomeKit Device integration",
@@ -21,6 +21,9 @@
         "description": "Unpaired Mysa thermostats found on your network. If yours isn't listed, press a button on it (an unpaired Mysa's HomeKit service dozes off), check it's on Wi-Fi ([setup page]({url})) and that it isn't paired to Apple Home or another controller.",
         "data": {
           "device": "Thermostat"
+        },
+        "data_description": {
+          "device": "Only unpaired Mysa thermostats found on this network are listed."
         }
       },
       "pair": {
@@ -31,6 +34,7 @@
           "remember_homekit_code": "Remember HomeKit setup code"
         },
         "data_description": {
+          "pairing_code": "Eight digits, with or without the dashes, for example 123-45-678.",
           "remember_homekit_code": "Recommended for some flaky devices that may need pairing again. Stores the 8-digit code locally in Home Assistant for future pairing recovery. This does not enable automatic re-pairing. You can forget saved codes from the main Mysa Local configuration menu."
         }
       },
@@ -38,6 +42,9 @@
         "title": "Move from HomeKit Device",
         "data": {
           "entry": "Thermostat"
+        },
+        "data_description": {
+          "entry": "A Mysa thermostat that is set up in the HomeKit Device integration."
         }
       },
       "takeover_confirm": {
@@ -61,6 +68,8 @@
           "save_password": "Save my password"
         },
         "data_description": {
+          "email": "The email address of your Mysa account, as used in the Mysa app.",
+          "password": "Your Mysa password. It is kept only if you choose to save it below.",
           "save_password": "Stored unencrypted in Home Assistant's configuration, as most integrations store theirs. Mysa Local then signs in again by itself when the Mysa sign-in expires (it seems to last about a month). Without it, Home Assistant asks you to sign in again. To change this later, sign out and sign in again."
         }
       },
@@ -69,6 +78,9 @@
         "description": "Pick the thermostats to add. For each one with HomeKit, you're then offered to pair it locally too, so it keeps working without Mysa's servers; skip that and it's controlled through Mysa's cloud.",
         "data": {
           "devices": "Thermostats"
+        },
+        "data_description": {
+          "devices": "Tick each thermostat you want in Home Assistant."
         }
       },
       "finish": {
@@ -81,6 +93,10 @@
         "data": {
           "email": "Email",
           "password": "Password"
+        },
+        "data_description": {
+          "email": "The same Mysa account as before.",
+          "password": "Your Mysa password."
         }
       },
       "account": {
@@ -89,6 +105,10 @@
         "data": {
           "add_to_account": "Add it to my Mysa account",
           "home": "Mysa home"
+        },
+        "data_description": {
+          "add_to_account": "Leave this off to keep the thermostat local only.",
+          "home": "The home in your Mysa account that the thermostat joins."
         }
       },
       "local_offer": {
@@ -183,6 +203,9 @@
           "description": "Unpaired Mysa thermostats found on your network. If yours isn't listed, press a button on it (an unpaired Mysa's HomeKit service dozes off), check it's on Wi-Fi ([setup page]({url})) and that it isn't paired to Apple Home or another controller.",
           "data": {
             "device": "Thermostat"
+          },
+          "data_description": {
+            "device": "Only unpaired Mysa thermostats found on this network are listed."
           }
         },
         "pair": {
@@ -193,6 +216,7 @@
             "remember_homekit_code": "Remember HomeKit setup code"
           },
           "data_description": {
+            "pairing_code": "Eight digits, with or without the dashes, for example 123-45-678.",
             "remember_homekit_code": "Recommended for some flaky devices that may need pairing again. Stores the 8-digit code locally in Home Assistant for future pairing recovery. This does not enable automatic re-pairing. You can forget saved codes from the main Mysa Local configuration menu."
           }
         },
@@ -200,6 +224,9 @@
           "title": "Move from HomeKit Device",
           "data": {
             "entry": "Thermostat"
+          },
+          "data_description": {
+            "entry": "A Mysa thermostat that is set up in the HomeKit Device integration."
           }
         },
         "takeover_confirm": {
@@ -211,6 +238,9 @@
           "description": "Pick a device already set up in the Mysa app. Models with HomeKit can also be paired locally. Baseboard V3, Central HVAC and Climate Sensor have experimental cloud-only support.",
           "data": {
             "device": "Thermostat"
+          },
+          "data_description": {
+            "device": "A thermostat on your Mysa account that isn't in Home Assistant yet."
           }
         },
         "confirm": {
@@ -250,6 +280,10 @@
           "data": {
             "add_to_account": "Add it to my Mysa account",
             "home": "Mysa home"
+          },
+          "data_description": {
+            "add_to_account": "Leave this off to keep the thermostat local only.",
+            "home": "The home in your Mysa account that the thermostat joins."
           }
         },
         "local_offer": {
@@ -364,6 +398,8 @@
           "save_password": "Save my password"
         },
         "data_description": {
+          "email": "The email address of your Mysa account, as used in the Mysa app.",
+          "password": "Your Mysa password. It is kept only if you choose to save it below.",
           "save_password": "Stored unencrypted in Home Assistant's configuration, as most integrations store theirs. Mysa Local then signs in again by itself when the Mysa sign-in expires (it seems to last about a month). Without it, Home Assistant asks you to sign in again. To change this later, sign out and sign in again."
         }
       },
@@ -614,6 +650,12 @@
     },
     "setpoint_gap_too_small": {
       "message": "The heating target ({low}) and cooling target ({high}) must be at least {required} apart."
+    },
+    "schedule_too_many_events": {
+      "message": "This schedule has {count} events, and this thermostat takes at most {limit}. Each day an event lists counts as one."
+    },
+    "schedule_refused": {
+      "message": "The schedule can't be used: {reason}"
     }
   },
   "issues": {
@@ -729,7 +771,10 @@
       "options": {
         "off": "Off",
         "heat": "Heat",
-        "cool": "Cool"
+        "cool": "Cool",
+        "heat_cool": "Heat/cool",
+        "dry": "Dry",
+        "fan_only": "Fan only"
       }
     }
   },

@@ -120,5 +120,3 @@ ATTR_EVENTS: Final = "events"
 CONNECTION_LOCAL: Final = "local"
 CONNECTION_CLOUD: Final = "cloud"
 CONNECTION_OFFLINE: Final = "offline"
-
-SIGNAL_CLOUD_UPDATED: Final = f"{DOMAIN}_cloud_updated"

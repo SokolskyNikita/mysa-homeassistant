@@ -21,8 +21,8 @@ from .thermostat import Thermostat
 class _KnownDeviceInfo(TypedDict, total=False):
     """Device details passed to DeviceInfo only once they are known.
 
-    They go to the constructor: since Home Assistant 2026.12, DeviceInfo is a
-    dataclass and each item assignment is reported, which walks the stack.
+    They go to the constructor: DeviceInfo is a dataclass since Home Assistant
+    2026.11, and 2026.12 reports each item assignment, which walks the stack.
     """
 
     model_id: str

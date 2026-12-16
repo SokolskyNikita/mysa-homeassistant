@@ -23,6 +23,30 @@
 - The store listing says Mysa Local is for thermostats and heating and that it
   connects over HomeKit and the cloud, and no longer repeats the installation
   steps under the install button.
+- Requires mysa-client 0.6.0. It reads the In-Floor's floor sensor and decodes
+  MQTT readings from the Baseboard V1, In-Floor and Mini-Split AC, and it
+  refuses a mode a thermostat doesn't list before anything is sent.
+- Setting up a Baseboard V2 (`BB-V2-0`) or an In-Floor (`INF-V1-0`) no longer
+  ends on the "Untested model" notice: owners have reported both working
+  locally. The first setup screen says which models are tested and which are
+  reported.
+- In-Floor: while the local connection is down, the thermostat no longer shows
+  as heating from the cloud's duty value, which owners found above zero on
+  idle floors. It shows heating or idle from live MQTT readings when there are
+  any, and unknown otherwise. Not verified on a device here.
+- A schedule with more events than the thermostat takes (70 on a Baseboard
+  Lite or a Mini-Split AC, 56 on other models), or with two events at one day
+  and time, is refused with a message that says why.
+- Heating runtime today is right across a clock change. It was an hour short
+  when the clocks went back during a heating cycle.
+- The log says when a thermostat can't be reached on the local network and
+  when it is back, once each, by name. On Home Assistant 2026.12 and later,
+  Mysa's servers being out of reach is logged as information, not an error.
+- The hold action's mode list offers heat/cool, dry and fan only as well as
+  off, heat and cool.
+- A signed-in install's diagnostics no longer fill with "failed" requests
+  that only meant no hold was set.
+- Setup and sign-in fields have help text.
 
 ## 0.9.3 (2026-12-15)
 

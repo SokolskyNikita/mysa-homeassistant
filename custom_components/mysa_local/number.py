@@ -12,7 +12,7 @@ from homeassistant.components.number import (
     NumberEntityDescription,
     NumberMode,
 )
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature
+from homeassistant.const import EntityCategory, UnitOfRatio, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from mysa_client.cloud import (
@@ -59,7 +59,7 @@ NUMBERS: tuple[MysaNumberDescription, ...] = (
         key="brightness_active",
         translation_key="brightness_active",
         entity_category=EntityCategory.CONFIG,
-        native_unit_of_measurement=PERCENTAGE,
+        native_unit_of_measurement=UnitOfRatio.PERCENTAGE,
         mode=NumberMode.SLIDER,
         value=lambda s: s.active_brightness,
         supported=lambda c: c.brightness,
@@ -72,7 +72,7 @@ NUMBERS: tuple[MysaNumberDescription, ...] = (
         key="brightness_idle",
         translation_key="brightness_idle",
         entity_category=EntityCategory.CONFIG,
-        native_unit_of_measurement=PERCENTAGE,
+        native_unit_of_measurement=UnitOfRatio.PERCENTAGE,
         mode=NumberMode.SLIDER,
         value=lambda s: s.idle_brightness,
         supported=lambda c: c.brightness,

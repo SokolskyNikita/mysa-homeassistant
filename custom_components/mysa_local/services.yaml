@@ -21,6 +21,9 @@ hold:
             - "off"
             - heat
             - cool
+            - heat_cool
+            - dry
+            - fan_only
     until:
       selector:
         datetime:

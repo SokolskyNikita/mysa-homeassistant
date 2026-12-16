@@ -33,9 +33,8 @@ TARGET_TEMPERATURE = Field.TARGET_TEMPERATURE
 CURRENT_STATE = Field.CURRENT_ACTION
 TARGET_STATE = Field.TARGET_MODE
 DISPLAY_UNITS = Field.DISPLAY_UNIT
-# Lux from the optional HomeKit Light Sensor service (mysa-client#29). None
-# with a mysa-client release that predates the field.
-AMBIENT_LIGHT: Field | None = Field.__members__.get("AMBIENT_LIGHT")
+# Lux from the optional HomeKit Light Sensor service (mysa-client#29).
+AMBIENT_LIGHT: Field = Field.AMBIENT_LIGHT
 
 CONNECTION_ERRORS: tuple[type[BaseException], ...] = (
     HomeKitConnectionError,
@@ -73,6 +72,7 @@ class LocalThermostat:
         self.__poll_lock = asyncio.Lock()
         self.__optional_failures: frozenset[Field] = frozenset()
         self.available = False
+        self.__connected_before = False
         self.down_since: datetime | None = dt_util.utcnow()
         self.last_error: str | None = None
 
@@ -153,7 +153,17 @@ class LocalThermostat:
             return
         self.available = available
         self.down_since = None if available else dt_util.utcnow()
-        LOGGER.debug("Local HomeKit connection %s", "up" if available else "down")
+        if available and not self.__connected_before:
+            # The first connection after start-up is not news.
+            self.__connected_before = True
+            LOGGER.debug("%s: local HomeKit connection up", self.name)
+        elif available:
+            LOGGER.info("%s is reachable on the local network again", self.name)
+        else:
+            LOGGER.info(
+                "%s can't be reached on the local network (HomeKit connection lost)",
+                self.name,
+            )
         self.__notify()
 
     @callback
