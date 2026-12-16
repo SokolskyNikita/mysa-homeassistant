@@ -1,0 +1,87 @@
+name: Newer Home Assistant
+
+# Tests.yml tests the versions pinned in pyproject.toml. This workflow runs the
+# suite on the newest stable and beta Home Assistant as an early warning, so a
+# new deprecation shows up during the beta rather than after the release. It
+# never blocks a merge.
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: Pytest (Home Assistant ${{ matrix.channel }})
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [stable, beta]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Find the pytest-homeassistant release
+        id: release
+        env:
+          CHANNEL: ${{ matrix.channel }}
+        run: |
+          python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          import os
+          import urllib.request
+
+          url = "https://pypi.org/pypi/pytest-homeassistant/json"
+          with urllib.request.urlopen(url) as response:
+              data = json.load(response)
+          stable = data["info"]["version"]
+
+
+          def release(version: str) -> tuple[int, ...]:
+              """2027.1.0b3 -> (2027, 1, 0)."""
+              return tuple(int(part) for part in version.split("b")[0].split("."))
+
+
+          betas = [
+              version
+              for version, files in data["releases"].items()
+              if "b" in version and files and not all(f["yanked"] for f in files)
+          ]
+          beta = max(betas, key=lambda v: (release(v), int(v.split("b")[1])))
+          if os.environ["CHANNEL"] == "stable":
+              print(f"version={stable}")
+          elif release(beta) > release(stable):
+              print(f"version={beta}")
+          else:
+              # Between two beta periods the stable job covers the newest code.
+              print(f"version={stable}")
+              print("skip=true")
+          EOF
+      - name: No beta in progress
+        if: steps.release.outputs.skip == 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: echo "No beta newer than $VERSION; the stable job tests it." >> "$GITHUB_STEP_SUMMARY"
+      - name: Install
+        if: steps.release.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --group test-common "pytest-homeassistant==$VERSION"
+      - name: Run tests
+        if: steps.release.outputs.skip != 'true'
+        run: python -m pytest -n auto
