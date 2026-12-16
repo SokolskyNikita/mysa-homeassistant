@@ -435,6 +435,11 @@ class _EveryMinute(MysaEntity):
         )
 
     @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """The timer doesn't depend on the entity ID (see MysaEntity)."""
+        super().async_entity_id_changed(old_entity_id)
+
+    @callback
     def _handle_update(self) -> None:
         """Nothing to do: the minute timer writes the state."""
 
@@ -473,6 +478,11 @@ class HeatingRuntimeSensor(_EveryMinute, RestoreSensor):
                 pass
             else:
                 self.thermostat.runtime.restore(day, seconds)
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """The restored count doesn't depend on the entity ID (see MysaEntity)."""
+        super().async_entity_id_changed(old_entity_id)
 
     @property
     def extra_restore_state_data(self) -> SensorExtraStoredData | RuntimeExtraData:  # type: ignore[override]

@@ -27,6 +27,7 @@ from .common import (
     HOME_ID,
     PAIRING_DATA,
     REFRESH_TOKEN,
+    UNREACHABLE_ISSUE,
     FakeCloud,
     hub_entry,
     thermostat_subentry,
@@ -332,7 +333,7 @@ async def test_local_down_repair_issue(
     pairing.available = False
     await _thermostat(hass).local.async_poll()
     issues = ir.async_get(hass)
-    issue_id = f"local_unreachable_{DEVICE_ID}"
+    issue_id = UNREACHABLE_ISSUE
 
     freezer.tick(timedelta(minutes=10))
     async_fire_time_changed(hass)

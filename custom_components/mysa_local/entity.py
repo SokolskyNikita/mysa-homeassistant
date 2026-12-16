@@ -81,7 +81,24 @@ class MysaEntity(Entity):
     async def async_added_to_hass(self) -> None:
         """Follow the thermostat's updates."""
         await super().async_added_to_hass()
+        # Home Assistant before 2026.11 removes this same object and adds it
+        # again when its entity ID changes.
+        self._removed = False
         self.async_on_remove(self.thermostat.add_listener(self._handle_update))
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """Keep running when the entity ID changes (Home Assistant 2026.11+).
+
+        Nothing here is keyed on the entity ID. Defining this tells Home
+        Assistant it can rename the entity in place; without it the entity is
+        removed and added again, which stops working in 2027.11. A subclass
+        with its own async_added_to_hass has to define it as well.
+        """
+        # Entity has no such method before 2026.11, and never calls this one.
+        parent = getattr(super(), "async_entity_id_changed", None)
+        if parent is not None:
+            parent(old_entity_id)
 
     async def async_will_remove_from_hass(self) -> None:
         """Stop deferred state writes."""

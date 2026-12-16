@@ -33,6 +33,7 @@ The experimental models have no local control: they are set up in the Mysa app, 
 
 Own a model that is untested? A report helps even when everything works: see [debug and report a problem](docs/guides/debugging.md).
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 Requires Home Assistant 2026.9 or newer.
@@ -43,8 +44,9 @@ With Marketplace (built into Home Assistant from 2026.11) or HACS (earlier versi
 2. Download it and restart Home Assistant.
 
 For a manual installation, copy [custom_components/mysa_local](custom_components/mysa_local) into your Home Assistant `config/custom_components/` directory, then restart.
+<!-- ha-marketplace:exclude-end -->
 
-After restarting, follow the [setup guide](docs/guides/setup.md).
+Once it is installed and Home Assistant has restarted, follow the [setup guide](docs/guides/setup.md).
 
 ## Documentation
 
