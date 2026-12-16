@@ -10,6 +10,8 @@
 | Remember or delete HomeKit setup codes | [Remembering setup codes](guides/setup.md#remembering-setup-codes) |
 | Configure entities, polling, credentials, names, or account membership | [Usage and options](guides/usage.md) |
 | Create a schedule, hold a temperature, or resume scheduling | [Schedules and holds](guides/schedules.md) |
+| Copy an automation: away hold, connection alert, or long heating alert | [Automation examples](guides/automations.md) |
+| Remove a thermostat or uninstall the integration | [Remove Mysa Local](guides/usage.md#remove-mysa-local) |
 | Understand unavailable readings or cloud fallback | [Reading freshness](guides/behavior.md) and [troubleshooting](guides/troubleshooting.md) |
 | Enable live humidity and heating duty readings | [MQTT telemetry](mqtt.md) |
 | Test a model nobody has reported on | [Debug and report a problem](guides/debugging.md#test-a-model-nobody-has-reported-on) |
