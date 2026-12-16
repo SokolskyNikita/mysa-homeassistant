@@ -1,43 +1,61 @@
 name: Model or firmware report
-description: Record behavior or validation evidence for a specific Mysa model and firmware.
+description: Tell us how Mysa Local works on your Mysa model, whether or not everything works.
 labels: [hardware-validation]
 body:
   - type: markdown
     attributes:
       value: |
-        Record the hardware and software versions and original settings. Distinguish a live device observation from app-derived or simulated evidence. Enable debug logging under Settings → Devices & services → Mysa Local; download integration diagnostics from the account entry's ⋮ menu BEFORE reloading or restarting; review all attachments for personal data.
+        Thanks for reporting. A report from real hardware is the only way a model gets marked as tested.
+
+        Before you fill this in, use the thermostat for about a day, then do the three checks listed under **Validation**. Download the diagnostics after the checks and before restarting Home Assistant or reloading Mysa Local: the event log inside the file is cleared by both. To download, open **Settings → Devices & services → Mysa Local**, open the account entry's **⋮** menu and select **Download diagnostics**.
+
+        The answers below are filled in as a starting point. Replace or delete what doesn't apply. [Debug and report a problem](https://github.com/SokolskyNikita/mysa-homeassistant/blob/main/docs/guides/debugging.md) has the longer version, including debug logs.
   - type: textarea
     id: summary
     attributes:
       label: Summary
-      description: Name the model, firmware, and behavior being reported.
+      description: The model, its firmware, and one line on how it went. The model ID and firmware are on the device page in Home Assistant.
+      placeholder: "Baseboard V2 (BB-V2-0), firmware 3.17.5. Everything I tried works."
     validations:
       required: true
   - type: textarea
     id: scope
     attributes:
       label: Scope
-      description: Identify the feature and connection path (local HomeKit, cloud, or both). Include Mysa Local and HA versions, client version if known, and original settings. Limit claims to the tested model and firmware.
+      description: How the thermostat is connected and how long you have used it with Mysa Local.
+      value: |
+        - Signed in to a Mysa account in Mysa Local (yes / no):
+        - Used with Mysa Local for (minutes / hours / days):
+        - Display unit on the thermostat (°C / °F):
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
       label: Acceptance criteria
-      description: State expected and actual behavior, requested and observed values, exact reproduction steps, and the observation time with timezone. For a successful test, describe what result should be recorded.
+      description: What should be recorded for this model if the report is accepted. The default is fine unless something didn't work.
+      value: Record this model and firmware on the compatibility page with the results below.
     validations:
       required: true
   - type: textarea
     id: validation
     attributes:
       label: Validation
-      description: Record the device(s), test method, repeat count or duration, and what HA, the Mysa app, and thermostat showed. Mark evidence as live, simulated, or app-derived, and note limits. Attach sanitized diagnostics downloaded before reload and a reviewed debug log when available.
+      description: Answer each check with yes, no or not tried, and say what you saw when the answer is no. Then drag the diagnostics file into this box.
+      value: |
+        1. I changed the temperature in Home Assistant and the thermostat's screen followed:
+        2. I switched it off and back on in Home Assistant and the thermostat followed:
+        3. I changed the temperature on the thermostat and Home Assistant showed it within a minute:
+
+        Anything missing, wrong or surprising:
+
+        Diagnostics file (downloaded after the checks, before any restart):
     validations:
       required: true
   - type: textarea
     id: references
     attributes:
       label: References
-      description: Link source tracker IDs, protocol or integration docs, related issues or PRs, and sanitized diagnostics/logs. Put standalone API or protocol findings in mysa-client.
+      description: Related issues, or a debug log if something didn't work. Review attachments for personal data first.
     validations:
       required: false

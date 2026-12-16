@@ -18,7 +18,7 @@ reading Mysa's app, so check the status before relying on a control.
 | Model | Model IDs | Control path | Status | Firmware seen |
 |---|---|---|---|---|
 | [Baseboard Lite](#baseboard-lite) | `BB-V2-0-L` | Local HomeKit; optional cloud and MQTT | Hardware-tested: local and cloud control work | 3.17.5.13 |
-| [Baseboard V2](#baseboard-v2) | `BB-V2-*` | Local HomeKit; optional cloud | Owner reports: °F setpoints work locally since 0.9.0 | 3.17.5 |
+| [Baseboard V2](#baseboard-v2) | `BB-V2-*` | Local HomeKit; optional cloud | Owner reports: °F setpoints work locally since 0.9.0 | 3.17.5 (build unknown) |
 | [Baseboard V1](#baseboard-v1) | `BB-V1-*` | Local HomeKit; optional cloud | Owner reports: discovered since 0.9.0, but some units reboot during pairing | 3.17.5.11 |
 | [In-Floor](#in-floor) | `INF-V1-0`, `INF-V1` | Local HomeKit; optional cloud | One owner report: modes and setpoints work locally | 3.17.6.5 |
 | [Mini-Split AC](#mini-split-ac) | `AC-V1-0`, `AC-V1` | Local HomeKit; optional cloud | Untested | None |
@@ -56,11 +56,17 @@ were rejected before 0.9.0 rounded them to the thermostat's step, and one
 confirmed that they work after updating
 ([#32](https://github.com/SokolskyNikita/mysa-homeassistant/issues/32)).
 
-One owner sent diagnostics from a `BB-V2-0` on firmware 3.17.5, paired locally
-without a Mysa account
+One owner sent diagnostics from a `BB-V2-0`, paired locally without a Mysa
+account
 ([#63](https://github.com/SokolskyNikita/mysa-homeassistant/issues/63)). It
-connects over HomeKit and reports heat and off modes and a 5–30 °C setpoint
-range in 0.5 °C steps. No other controls have been reported.
+pairs and connects over HomeKit and reports the same fields and limits as the
+Lite: heat and off modes and a 5–30 °C setpoint range in 0.5 °C steps. The file
+was made minutes after setup, so it shows no change made from Home Assistant,
+and without an account it has none of Mysa's capability data for this model.
+
+Its firmware reads 3.17.5 because HomeKit leaves out the build number: a Lite
+on 3.17.5.13 reports 3.17.5 there too. The build is known only once an owner
+signs in.
 
 ## Baseboard V1
 

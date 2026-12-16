@@ -73,7 +73,7 @@
       },
       "finish": {
         "title": "Untested model",
-        "description": "The {model} hasn't been tested with Mysa Local yet. It should work through Mysa's capability data, but some features may be missing or wrong. After setup, please download the diagnostics and share them in an issue on GitHub, so it can be marked as tested."
+        "description": "The {model} hasn't been tested with Mysa Local yet. It should work through Mysa's capability data, but some features may be missing or wrong.\n\nA report from you is how it gets marked as tested. Use it for a day first: from Home Assistant, change the temperature and switch it off and back on; then change the temperature at the thermostat. After that, download the diagnostics before restarting Home Assistant and share them in a model report on GitHub, with what worked."
       },
       "reauth_confirm": {
         "title": "Sign in to Mysa again",
@@ -215,7 +215,7 @@
         },
         "confirm": {
           "title": "Untested model",
-          "description": "The {model} hasn't been tested with Mysa Local yet. It should work through Mysa's capability data, but some features may be missing or wrong. After setup, please download the diagnostics and share them in an issue on GitHub, so it can be marked as tested."
+          "description": "The {model} hasn't been tested with Mysa Local yet. It should work through Mysa's capability data, but some features may be missing or wrong.\n\nA report from you is how it gets marked as tested. Use it for a day first: from Home Assistant, change the temperature and switch it off and back on; then change the temperature at the thermostat. After that, download the diagnostics before restarting Home Assistant and share them in a model report on GitHub, with what worked."
         },
         "settings": {
           "title": "{name} settings",
